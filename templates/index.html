@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Prompt viewer</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+
+<body class="p-3">
+  <div class="mb-3">
+    <form method="get" action="{{ url_for('index') }}" class="row g-3">
+      <div class="col-auto">
+        <label for="styleFilter" class="col-form-label">Filter by Style:</label>
+      </div>
+      <div class="col-auto">
+        <select name="style" id="styleFilter" class="form-select" onchange="this.form.submit()">
+          <option value="" {% if not current_style %}selected{% endif %}>All Styles</option>
+          {% for style in styles %}
+            <option value="{{ style.style }}" {% if current_style == style.style %}selected{% endif %}>
+              {{ style.style }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+
+  <table class="table table-sm align-middle">
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Preview</th>
+        <th>Prompt</th>
+        <th>Time</th>
+        <th>Style</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>
+          <img src="{{ url_for('img', fname=r['filename']) }}"
+               class="img-thumbnail" style="max-width:150px">
+        </td>
+        <td>{{ r['prompt'] }}</td>
+        <td><small class="text-muted">{{ r['ts'] }}</small></td>
+        <td>
+          <span class="badge bg-secondary">{{ r['style'] }}</span>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pager -->
+  <nav>
+    <ul class="pagination">
+      <li class="page-item {% if page == 1 %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('index', p=page-1, style=current_style) }}">« Prev</a>
+      </li>
+      {% for p in range(1, pages+1) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+          <a class="page-link" href="{{ url_for('index', p=p, style=current_style) }}">{{ p }}</a>
+        </li>
+      {% endfor %}
+      <li class="page-item {% if page == pages %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('index', p=page+1, style=current_style) }}">Next »</a>
+      </li>
+    </ul>
+  </nav>
+</body>
+</html>

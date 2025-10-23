@@ -1,1 +1,4 @@
 __pycache__
+log
+image_visualizer.db
+image_visualizer.sqlite
